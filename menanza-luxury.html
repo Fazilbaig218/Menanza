@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MENANZA</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Montserrat:wght@300;400;500;600&family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:   #F5F0E8;
+  --warm:    #EDE8DC;
+  --paper:   #FAF8F4;
+  --ink:     #0A0A0A;
+  --charcoal:#1A1A1A;
+  --stone:   #3D3D3D;
+  --dust:    #888880;
+  --border:  #D8D4CC;
+  --blue:    #4AABCF;
+  --blue-l:  #7EC8E3;
+  --green:   #2DBD8F;
+  --green-l: #5ED4AE;
+  --grad:    linear-gradient(135deg,#4AABCF,#2DBD8F);
+  --f-serif: 'Playfair Display',serif;
+  --f-cor:   'Cormorant',serif;
+  --f-sans:  'Montserrat',sans-serif;
+  --ease:    cubic-bezier(.16,1,.3,1);
+  --nav-h:   68px;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{overflow-x:hidden;scroll-behavior:smooth;}
+body{background:var(--cream);color:var(--ink);font-family:var(--f-sans);font-weight:300;overflow-x:hidden;cursor:none;-webkit-font-smoothing:antialiased;}
+img{display:block;width:100%;object-fit:cover;}
+button{cursor:none;border:none;background:none;font-family:var(--f-sans);}
+a{text-decoration:none;color:inherit;cursor:none;}
+
+/* ── CURSOR ── */
+#cur{position:fixed;z-index:99999;pointer-events:none;transform:translate(-50%,-50%);transition:transform .2s var(--ease),width .25s var(--ease),height .25s var(--ease),border-color .25s;}
+#cur-inner{width:10px;height:10px;background:var(--ink);border-radius:50%;transition:all .25s var(--ease);}
+#cur-ring{width:36px;height:36px;border:1px solid rgba(10,10,10,.3);border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transition:all .4s var(--ease);}
+body.hov #cur-inner{transform:scale(3.5);background:var(--blue);opacity:.25;}
+body.hov #cur-ring{transform:translate(-50%,-50%) scale(.4);opacity:0;}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;background:var(--ink);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;transition:opacity .9s var(--ease),visibility .9s;}
+#loader.out{opacity:0;visibility:hidden;pointer-events:none;}
+.ld-logo{font-family:var(--f-serif);font-size:clamp(36px,8vw,72px);font-weight:400;letter-spacing:.3em;color:var(--cream);opacity:0;animation:ldIn 1s var(--ease) .3s forwards;}
+.ld-sub{font-family:var(--f-sans);font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(245,240,232,.3);opacity:0;animation:ldIn .8s var(--ease) .9s forwards;}
+.ld-bar{width:80px;height:1px;background:rgba(255,255,255,.12);overflow:hidden;opacity:0;animation:ldIn .6s var(--ease) .6s forwards;}
+.ld-fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));animation:ldBar 1.4s var(--ease) .8s forwards;}
+@keyframes ldIn{to{opacity:1;transform:translateY(0);}from{opacity:0;transform:translateY(10px);}}
+@keyframes ldBar{to{width:100%;}}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:rgba(245,240,232,.95);backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--border);transition:background .4s,border-color .4s;}
+.nav-left{display:flex;gap:32px;align-items:center;}
+.nav-logo{font-family:var(--f-serif);font-size:22px;font-weight:500;letter-spacing:.18em;color:var(--ink);}
+.nav-links-center{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:36px;align-items:center;}
+.nav-link{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--dust);font-weight:400;transition:color .25s;padding:4px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s;}
+.nav-link:hover,.nav-link.active{color:var(--ink);border-bottom-color:var(--ink);}
+.nav-right{display:flex;gap:24px;align-items:center;}
+.nav-icon{color:var(--stone);transition:color .25s;display:flex;align-items:center;position:relative;}
+.nav-icon:hover{color:var(--blue);}
+.nav-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.cart-count{position:absolute;top:-7px;right:-7px;width:15px;height:15px;border-radius:50%;background:var(--blue);color:#fff;font-size:8px;font-weight:600;display:flex;align-items:center;justify-content:center;font-family:var(--f-sans);}
+
+/* Hamburger (mobile) */
+.hamburger{display:none;flex-direction:column;gap:5px;padding:4px;}
+.hamburger span{width:22px;height:1.5px;background:var(--ink);transition:all .3s;}
+
+/* Mobile menu */
+.mobile-menu{position:fixed;inset:0;background:var(--cream);z-index:490;padding:100px 40px 60px;display:none;flex-direction:column;gap:0;}
+.mobile-menu.open{display:flex;}
+.mob-link{font-family:var(--f-serif);font-size:clamp(28px,8vw,40px);font-weight:400;padding:18px 0;border-bottom:1px solid var(--border);display:block;color:var(--ink);}
+.mob-sub{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--dust);margin-top:32px;}
+
+/* ── PAGES ── */
+.page{display:none;min-height:calc(100vh - var(--nav-h));padding-top:var(--nav-h);}
+.page.active{display:block;animation:pgIn .5s var(--ease);}
+@keyframes pgIn{from{opacity:0;}to{opacity:1;}}
+
+/* ── REVEALS ── */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .85s var(--ease),transform .85s var(--ease);}
+.rv.d1{transition-delay:.1s;}.rv.d2{transition-delay:.2s;}.rv.d3{transition-delay:.32s;}.rv.d4{transition-delay:.46s;}
+.rv.in{opacity:1;transform:translateY(0);}
+
+/* ───────────────────────────────
+   HOME — HERO
+─────────────────────────────── */
+.hero{height:calc(100vh - var(--nav-h));display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden;}
+.hero-left{display:flex;flex-direction:column;justify-content:flex-end;padding:60px 56px 80px;background:var(--cream);position:relative;}
+.hero-tag{font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:var(--dust);margin-bottom:28px;display:flex;align-items:center;gap:12px;opacity:0;animation:pgIn .6s var(--ease) 2.1s forwards;}
+.hero-tag::before{content:'';width:24px;height:1px;background:var(--blue);}
+.hero-h1{font-family:var(--f-serif);font-size:clamp(48px,6.5vw,90px);font-weight:400;line-height:.95;letter-spacing:-.01em;overflow:hidden;}
+.hero-h1 .hl{display:block;overflow:hidden;}
+.hero-h1 .hl span{display:block;opacity:0;transform:translateY(105%);animation:wUp .9s var(--ease) forwards;}
+.hero-h1 .hl:nth-child(1) span{animation-delay:2.2s;}
+.hero-h1 .hl:nth-child(2) span{animation-delay:2.35s;}
+.hero-h1 .hl:nth-child(3) span{animation-delay:2.5s;}
+.hero-h1 em{font-style:italic;color:var(--dust);}
+.hero-desc{font-size:13px;line-height:1.85;color:var(--dust);max-width:300px;margin-top:28px;opacity:0;animation:pgIn .7s var(--ease) 2.8s forwards;}
+.hero-ctas{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap;opacity:0;animation:pgIn .7s var(--ease) 3s forwards;}
+.btn-dk{padding:13px 32px;background:var(--ink);color:var(--cream);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;transition:background .3s,transform .25s var(--ease);}
+.btn-dk:hover{background:var(--charcoal);transform:translateY(-2px);}
+.btn-lt{padding:13px 32px;background:transparent;color:var(--ink);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:400;border:1px solid var(--border);transition:border-color .3s,transform .25s var(--ease);}
+.btn-lt:hover{border-color:var(--ink);transform:translateY(-2px);}
+.btn-grad{padding:13px 32px;background:var(--grad);color:#fff;font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;transition:opacity .3s,transform .25s var(--ease);}
+.btn-grad:hover{opacity:.85;transform:translateY(-2px);}
+
+.hero-right{background:var(--warm);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.hero-img-area{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;}
+/* Large editorial tee illustration */
+.hero-tee-wrap{position:relative;width:260px;opacity:0;animation:pgIn 1s var(--ease) 2.3s forwards;}
+.hero-tee-svg{width:100%;}
+.h-tee-body{fill:#E8E2D6;}
+.h-tee-shadow{fill:rgba(0,0,0,.06);}
+.hero-ar-txt{position:absolute;bottom:-10px;right:-30px;font-family:'Georgia',serif;font-size:clamp(60px,10vw,100px);color:rgba(74,171,207,.12);pointer-events:none;line-height:1;font-style:normal;}
+.hero-ar-txt2{position:absolute;top:10px;left:-20px;font-family:'Georgia',serif;font-size:40px;color:rgba(45,189,143,.1);pointer-events:none;}
+.hero-season{position:absolute;top:40px;right:40px;font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--dust);writing-mode:vertical-rl;opacity:0;animation:pgIn .7s var(--ease) 2.8s forwards;}
+.hero-scroll{position:absolute;bottom:40px;left:56px;display:flex;align-items:center;gap:10px;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--dust);opacity:0;animation:pgIn .7s var(--ease) 3.2s forwards;}
+.hero-scroll::after{content:'';width:36px;height:1px;background:var(--border);}
+@keyframes wUp{to{opacity:1;transform:translateY(0);}}
+
+/* Bottom strip */
+.hero-strip{grid-column:1/-1;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);}
+.hs-item{padding:20px 28px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:3px;}
+.hs-item:last-child{border-right:none;}
+.hs-val{font-family:var(--f-cor);font-size:22px;font-weight:300;color:var(--ink);}
+.hs-key{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--dust);}
+
+/* ── MARQUEE ── */
+.marquee{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--paper);padding:14px 0;}
+.mq-inner{display:flex;width:max-content;animation:mq 40s linear infinite;}
+.mq-inner:hover{animation-play-state:paused;}
+@keyframes mq{to{transform:translateX(-50%);}}
+.mq-i{display:flex;align-items:center;gap:28px;padding:0 28px;white-space:nowrap;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);font-weight:400;}
+.mq-dot{width:3px;height:3px;border-radius:50%;background:var(--blue);flex-shrink:0;}
+.mq-ar{font-family:'Georgia',serif;font-size:13px;color:var(--dust);}
+
+/* ── SECTION HEADERS ── */
+.sec-wrap{padding:80px 40px;}
+.sec-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:40px;}
+.sec-eyebrow{font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--blue);margin-bottom:10px;display:flex;align-items:center;gap:10px;}
+.sec-eyebrow::before{content:'';width:18px;height:1px;background:var(--blue);}
+.sec-title{font-family:var(--f-serif);font-size:clamp(28px,4vw,46px);font-weight:400;line-height:1.05;letter-spacing:-.01em;}
+.sec-title em{font-style:italic;color:var(--dust);}
+.sec-action{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--stone);display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);padding-bottom:2px;transition:color .3s,border-color .3s;white-space:nowrap;}
+.sec-action:hover{color:var(--blue);border-color:var(--blue);}
+.sec-action::after{content:'→';font-size:12px;transition:transform .3s;}
+.sec-action:hover::after{transform:translateX(4px);}
+
+/* ── PRODUCT CAROUSEL ── */
+.carousel-wrap{position:relative;}
+.carousel-track-outer{overflow:hidden;}
+.carousel-track{display:flex;gap:16px;transition:transform .5s var(--ease);}
+.prod-card{flex:0 0 calc(33.33% - 11px);min-width:0;background:var(--paper);position:relative;overflow:hidden;cursor:none;}
+.prod-card-img{aspect-ratio:3/4;background:var(--warm);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+.prod-tee-art{width:55%;height:auto;position:relative;aspect-ratio:1/1.2;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.ptee-body{width:100%;height:100%;clip-path:polygon(18% 10%,34% 0%,50% 13%,66% 0%,82% 10%,72% 24%,72% 100%,28% 100%,28% 24%);transition:background .4s;}
+.prod-card:nth-child(1) .ptee-body,.prod-card:nth-child(5) .ptee-body{background:#D4CCB8;}
+.prod-card:nth-child(2) .ptee-body,.prod-card:nth-child(6) .ptee-body{background:#C0D4D8;}
+.prod-card:nth-child(3) .ptee-body,.prod-card:nth-child(7) .ptee-body{background:#C8D4C0;}
+.prod-card:nth-child(4) .ptee-body,.prod-card:nth-child(8) .ptee-body{background:#D0C8D4;}
+.ptee-ar{position:absolute;top:50%;left:50%;transform:translate(-50%,-44%);font-family:'Georgia',serif;font-size:clamp(22px,3vw,38px);color:rgba(10,10,10,.12);pointer-events:none;white-space:nowrap;}
+.prod-card-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.5) 0%,transparent 55%);opacity:0;transition:opacity .4s;}
+.prod-card:hover .prod-card-img::after{opacity:1;}
+.prod-hover-btn{position:absolute;bottom:16px;left:50%;transform:translateX(-50%) translateY(8px);padding:10px 22px;background:var(--cream);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:500;opacity:0;transition:opacity .3s,transform .3s var(--ease);white-space:nowrap;z-index:2;}
+.prod-card:hover .prod-hover-btn{opacity:1;transform:translateX(-50%) translateY(0);}
+.prod-badge-tag{position:absolute;top:14px;left:14px;font-size:8px;letter-spacing:.2em;text-transform:uppercase;padding:5px 10px;z-index:3;}
+.badge-new{background:var(--ink);color:var(--cream);}
+.badge-hot{background:var(--blue);color:#fff;}
+.badge-ltd{background:var(--green);color:#fff;}
+.prod-card-info{padding:16px 18px 20px;}
+.prod-series{font-size:8.5px;letter-spacing:.25em;text-transform:uppercase;color:var(--blue);margin-bottom:5px;}
+.prod-name{font-family:var(--f-ser,var(--f-cor));font-family:var(--f-cor);font-size:20px;font-weight:300;line-height:1.1;margin-bottom:4px;}
+.prod-price{font-size:12px;color:var(--stone);letter-spacing:.05em;}
+.prod-price span{color:var(--green);font-weight:500;}
+
+/* Carousel arrows */
+.car-arrows{display:flex;gap:8px;margin-top:20px;justify-content:flex-end;}
+.car-arrow{width:44px;height:44px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--stone);transition:all .3s;}
+.car-arrow:hover{border-color:var(--ink);color:var(--ink);background:var(--warm);}
+.car-arrow svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;}
+.car-dots{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:16px;}
+.car-dot{width:20px;height:1.5px;background:var(--border);transition:background .3s,width .3s;}
+.car-dot.active{background:var(--ink);width:32px;}
+
+/* ── FEATURED BANNER ── */
+.feat-banner{margin:0 40px;background:var(--ink);display:grid;grid-template-columns:1fr 1fr;overflow:hidden;min-height:400px;}
+.feat-txt{padding:60px 56px;display:flex;flex-direction:column;justify-content:space-between;}
+.feat-eyebrow{font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:rgba(245,240,232,.35);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.feat-eyebrow::before{content:'';width:18px;height:1px;background:var(--blue);}
+.feat-title{font-family:var(--f-serif);font-size:clamp(30px,4vw,56px);font-weight:400;color:var(--cream);line-height:1.05;letter-spacing:-.01em;}
+.feat-title em{font-style:italic;color:rgba(245,240,232,.45);}
+.feat-desc{font-size:13px;color:rgba(245,240,232,.45);line-height:1.8;margin-top:16px;max-width:320px;}
+.feat-img{background:var(--charcoal);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.feat-tee-big{width:55%;position:relative;}
+.feat-tee-big .ftee{clip-path:polygon(18% 10%,34% 0%,50% 13%,66% 0%,82% 10%,72% 24%,72% 100%,28% 100%,28% 24%);background:#2a2a2a;aspect-ratio:1/1.2;width:100%;}
+.feat-ar-lrg{position:absolute;right:-20px;bottom:-10px;font-family:'Georgia',serif;font-size:clamp(80px,12vw,140px);color:rgba(74,171,207,.08);pointer-events:none;line-height:1;}
+.feat-img::after{content:'SS25';position:absolute;top:28px;right:28px;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.15);}
+
+/* ── CATEGORY GRID ── */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin:0 40px;}
+.cat-card{position:relative;overflow:hidden;background:var(--warm);cursor:none;aspect-ratio:2/3;}
+.cat-card:first-child{grid-column:span 2;aspect-ratio:unset;min-height:360px;}
+.cat-bg-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.cat-bg-ar{font-family:'Georgia',serif;font-size:clamp(80px,12vw,160px);color:rgba(10,10,10,.04);pointer-events:none;line-height:1;}
+.cat-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.65) 0%,rgba(10,10,10,.1) 55%,transparent 100%);}
+.cat-info{position:absolute;bottom:0;left:0;right:0;padding:28px 32px;z-index:2;}
+.cat-card:first-child .cat-info{padding:36px 40px;}
+.cat-label{font-size:8.5px;letter-spacing:.3em;text-transform:uppercase;color:rgba(245,240,232,.55);margin-bottom:7px;}
+.cat-name{font-family:var(--f-serif);font-size:clamp(22px,3vw,38px);font-weight:400;color:var(--cream);line-height:1.05;}
+.cat-card:first-child .cat-name{font-size:clamp(32px,4.5vw,54px);}
+.cat-count{font-size:10px;color:rgba(245,240,232,.4);margin-top:6px;letter-spacing:.05em;}
+.cat-hover-line{position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--grad);transition:width .5s var(--ease);}
+.cat-card:hover .cat-hover-line{width:100%;}
+.cat-card::before{content:'';position:absolute;inset:0;background:rgba(74,171,207,.06);opacity:0;transition:opacity .4s;z-index:1;}
+.cat-card:hover::before{opacity:1;}
+.cat-arrow-ico{position:absolute;top:24px;right:24px;z-index:3;color:rgba(245,240,232,.35);font-size:16px;opacity:0;transform:translate(-4px,4px);transition:all .3s;}
+.cat-card:hover .cat-arrow-ico{opacity:1;transform:translate(0,0);color:rgba(245,240,232,.7);}
+
+/* ── NEWSLETTER ── */
+.nl-section{padding:80px 40px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;border-top:1px solid var(--border);}
+.nl-eyebrow{font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--blue);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.nl-eyebrow::before{content:'';width:18px;height:1px;background:var(--blue);}
+.nl-title{font-family:var(--f-serif);font-size:clamp(28px,3.5vw,44px);font-weight:400;line-height:1.1;}
+.nl-title em{font-style:italic;color:var(--dust);}
+.nl-form{display:flex;gap:0;}
+.nl-input{flex:1;padding:14px 18px;background:transparent;border:1px solid var(--border);border-right:none;font-family:var(--f-sans);font-size:12px;color:var(--ink);outline:none;transition:border-color .3s;letter-spacing:.02em;}
+.nl-input:focus{border-color:var(--blue);}
+.nl-input::placeholder{color:var(--dust);}
+.nl-btn{padding:14px 26px;background:var(--ink);color:var(--cream);font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;transition:background .3s;}
+.nl-btn:hover{background:var(--charcoal);}
+.nl-note{font-size:10px;color:var(--dust);margin-top:12px;letter-spacing:.03em;}
+
+/* ── FOOTER ── */
+footer{background:var(--ink);color:var(--cream);padding:60px 40px 0;}
+.foot-top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:48px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.08);}
+.foot-logo{font-family:var(--f-serif);font-size:24px;font-weight:400;letter-spacing:.18em;margin-bottom:16px;}
+.foot-brand-desc{font-size:12px;color:rgba(245,240,232,.4);line-height:1.8;max-width:220px;}
+.foot-col-title{font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:rgba(245,240,232,.35);margin-bottom:18px;}
+.foot-links{display:flex;flex-direction:column;gap:10px;}
+.foot-links a{font-size:13px;color:rgba(245,240,232,.55);transition:color .3s;}
+.foot-links a:hover{color:var(--blue);}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;padding:20px 0;}
+.foot-copy{font-size:10px;color:rgba(245,240,232,.25);letter-spacing:.1em;}
+.foot-legal{display:flex;gap:24px;}
+.foot-legal a{font-size:10px;color:rgba(245,240,232,.25);transition:color .3s;letter-spacing:.05em;}
+.foot-legal a:hover{color:rgba(245,240,232,.5);}
+
+/* ── SHOP / CATEGORY PAGE ── */
+.shop-hero{padding:60px 40px 36px;border-bottom:1px solid var(--border);}
+.shop-title{font-family:var(--f-serif);font-size:clamp(36px,6vw,72px);font-weight:400;line-height:.95;}
+.shop-title em{font-style:italic;color:var(--dust);}
+.shop-filters{padding:16px 40px;border-bottom:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.sf-label{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--dust);margin-right:8px;}
+.filter-chip{padding:8px 16px;border:1px solid var(--border);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--stone);background:transparent;transition:all .3s;font-family:var(--f-sans);}
+.filter-chip.active,.filter-chip:hover{border-color:var(--ink);color:var(--ink);background:var(--warm);}
+.shop-grid{padding:32px 40px 60px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;}
+
+/* ── CART PAGE ── */
+.cart-wrap{padding:60px 40px;}
+.page-title{font-family:var(--f-serif);font-size:clamp(32px,5vw,60px);font-weight:400;line-height:1;margin-bottom:40px;padding-bottom:28px;border-bottom:1px solid var(--border);}
+.page-title em{font-style:italic;color:var(--dust);}
+.cart-layout{display:grid;grid-template-columns:1fr 380px;gap:32px;}
+.cart-list{display:flex;flex-direction:column;gap:2px;}
+.c-item{display:grid;grid-template-columns:96px 1fr auto;gap:20px;align-items:center;padding:20px;background:var(--paper);border:1px solid var(--border);transition:border-color .3s;}
+.c-item:hover{border-color:rgba(74,171,207,.3);}
+.c-thumb{width:96px;height:116px;background:var(--warm);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.ct-tee{width:60px;height:72px;clip-path:polygon(18% 10%,34% 0%,50% 13%,66% 0%,82% 10%,72% 24%,72% 100%,28% 100%,28% 24%);}
+.c-item:nth-child(1) .ct-tee{background:#C0D4D8;}
+.c-item:nth-child(2) .ct-tee{background:#C8D4C0;}
+.c-item:nth-child(3) .ct-tee{background:#D4CCB8;}
+.ci-series{font-size:8.5px;letter-spacing:.25em;text-transform:uppercase;color:var(--blue);margin-bottom:5px;}
+.ci-name{font-family:var(--f-cor);font-size:22px;font-weight:300;margin-bottom:5px;}
+.ci-meta{font-size:11px;color:var(--dust);margin-bottom:14px;}
+.ci-qty-row{display:flex;align-items:center;gap:10px;}
+.qi-btn{width:28px;height:28px;border:1px solid var(--border);color:var(--stone);font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .3s;}
+.qi-btn:hover{border-color:var(--ink);color:var(--ink);}
+.qi-n{font-family:var(--f-cor);font-size:18px;min-width:22px;text-align:center;}
+.ci-price-col{text-align:right;}
+.ci-price{font-family:var(--f-cor);font-size:26px;font-weight:300;color:var(--ink);margin-bottom:6px;}
+.ci-remove{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--dust);transition:color .3s;display:block;}
+.ci-remove:hover{color:#cc3333;}
+.cart-summary{background:var(--paper);border:1px solid var(--border);padding:28px;position:sticky;top:calc(var(--nav-h) + 20px);height:fit-content;}
+.cs-title{font-family:var(--f-serif);font-size:22px;font-weight:400;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border);}
+.cs-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:12px;letter-spacing:.02em;}
+.cs-row .label{color:var(--dust);}
+.cs-divider{height:1px;background:var(--border);margin:16px 0;}
+.cs-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:24px;}
+.cs-total .label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);}
+.cs-total-amt{font-family:var(--f-cor);font-size:32px;font-weight:300;}
+.cs-note{font-size:10px;color:var(--dust);text-align:center;margin-top:14px;line-height:1.7;letter-spacing:.02em;}
+
+/* ── WISHLIST PAGE ── */
+.wishlist-wrap{padding:60px 40px;}
+.wishlist-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:36px;}
+.wl-empty{text-align:center;padding:100px 40px;}
+.wl-empty-icon{font-size:48px;opacity:.15;margin-bottom:20px;}
+.wl-empty p{font-size:13px;color:var(--dust);letter-spacing:.05em;}
+
+/* ── ABOUT PAGE ── */
+.about-hero{padding:80px 40px 60px;border-bottom:1px solid var(--border);background:var(--warm);}
+.about-h{font-family:var(--f-serif);font-size:clamp(40px,7vw,88px);font-weight:400;line-height:.92;max-width:800px;}
+.about-h em{font-style:italic;color:var(--dust);}
+.about-body{padding:60px 40px;display:grid;grid-template-columns:1fr 1fr;gap:80px;border-bottom:1px solid var(--border);}
+.about-text p{font-size:14px;line-height:1.95;color:var(--stone);margin-bottom:20px;font-weight:300;}
+.about-text p strong{color:var(--ink);font-weight:500;}
+.about-vals{display:flex;flex-direction:column;gap:0;}
+.av{padding:22px 0;border-bottom:1px solid var(--border);display:grid;grid-template-columns:40px 1fr;gap:16px;align-items:start;}
+.av:first-child{padding-top:0;}
+.av-n{font-size:9px;color:var(--blue);letter-spacing:.2em;padding-top:3px;}
+.av-title{font-family:var(--f-cor);font-size:20px;font-weight:300;margin-bottom:5px;}
+.av-text{font-size:12px;color:var(--dust);line-height:1.75;}
+
+/* ── PROFILE PAGE ── */
+.profile-wrap{padding:60px 40px;}
+.profile-top{display:grid;grid-template-columns:200px 1fr;gap:48px;margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid var(--border);}
+.p-av{width:140px;height:140px;border-radius:50%;background:var(--warm);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:48px;}
+.p-name{font-family:var(--f-serif);font-size:40px;font-weight:400;margin-bottom:6px;}
+.p-handle{font-size:12px;color:var(--blue);letter-spacing:.05em;margin-bottom:14px;}
+.p-bio{font-size:13px;color:var(--dust);line-height:1.8;max-width:400px;margin-bottom:20px;}
+.p-stats{display:flex;gap:36px;}
+.pst .n{font-family:var(--f-cor);font-size:28px;font-weight:300;}
+.pst .l{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dust);}
+.profile-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:32px;}
+.ptab{padding:12px 20px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dust);border-bottom:1.5px solid transparent;margin-bottom:-1px;transition:color .3s,border-color .3s;font-family:var(--f-sans);font-weight:400;}
+.ptab.active,.ptab:hover{color:var(--ink);border-bottom-color:var(--ink);}
+.order-list{display:flex;flex-direction:column;gap:2px;}
+.order-row{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;background:var(--paper);border:1px solid var(--border);transition:border-color .3s;}
+.order-row:hover{border-color:rgba(74,171,207,.3);}
+.or-id{font-size:9px;color:var(--blue);letter-spacing:.2em;margin-bottom:4px;}
+.or-name{font-family:var(--f-cor);font-size:20px;font-weight:300;}
+.or-date{font-size:11px;color:var(--dust);}
+.or-badge{font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:5px 12px;}
+.or-delivered{background:rgba(45,189,143,.12);color:var(--green);}
+.or-processing{background:rgba(74,171,207,.12);color:var(--blue);}
+.or-amt{font-family:var(--f-cor);font-size:26px;font-weight:300;color:var(--green);}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.sg{padding:28px;background:var(--paper);border:1px solid var(--border);}
+.sg-title{font-family:var(--f-cor);font-size:22px;font-weight:300;margin-bottom:20px;}
+.field-label{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--dust);display:block;margin-bottom:6px;}
+.field-input{width:100%;padding:12px 14px;background:transparent;border:1px solid var(--border);color:var(--ink);font-family:var(--f-sans);font-size:13px;outline:none;transition:border-color .3s;margin-bottom:14px;}
+.field-input:focus{border-color:var(--blue);}
+.field-input::placeholder{color:var(--dust);}
+
+/* ── SEARCH PAGE ── */
+.search-wrap{padding:60px 40px;}
+.search-bar-big{display:flex;align-items:center;gap:16px;padding-bottom:20px;border-bottom:1.5px solid var(--border);margin-bottom:36px;transition:border-color .3s;}
+.search-bar-big:focus-within{border-color:var(--blue);}
+.srch-ico{color:var(--dust);}
+.srch-ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;}
+.srch-input{flex:1;border:none;background:none;font-family:var(--f-serif);font-size:clamp(24px,4vw,48px);font-weight:400;color:var(--ink);outline:none;letter-spacing:-.01em;}
+.srch-input::placeholder{color:var(--border);}
+.trending-row{margin-bottom:36px;}
+.trend-label{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--dust);margin-bottom:14px;}
+.trend-tags{display:flex;gap:8px;flex-wrap:wrap;}
+.trend-tag{padding:8px 16px;background:var(--warm);border:1px solid var(--border);font-size:11px;color:var(--stone);transition:all .3s;letter-spacing:.05em;}
+.trend-tag:hover{border-color:var(--blue);color:var(--blue);background:rgba(74,171,207,.06);}
+.search-results-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;}
+.src-card{background:var(--paper);cursor:none;position:relative;overflow:hidden;}
+.src-img{height:210px;background:var(--warm);display:flex;align-items:center;justify-content:center;}
+.src-tee{width:70px;height:84px;clip-path:polygon(18% 10%,34% 0%,50% 13%,66% 0%,82% 10%,72% 24%,72% 100%,28% 100%,28% 24%);}
+.src-card:nth-child(1) .src-tee{background:#C0D4D8;}
+.src-card:nth-child(2) .src-tee{background:#D4CCB8;}
+.src-card:nth-child(3) .src-tee{background:#C8D4C0;}
+.src-card:nth-child(4) .src-tee{background:#D0C8D4;}
+.src-info{padding:14px 16px;}
+.src-name{font-family:var(--f-cor);font-size:18px;font-weight:300;margin-bottom:3px;}
+.src-price{font-size:12px;color:var(--green);font-weight:500;}
+.src-underline{position:absolute;bottom:0;left:0;width:0;height:1.5px;background:var(--grad);transition:width .45s var(--ease);}
+.src-card:hover .src-underline{width:100%;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:28px;right:28px;z-index:9990;background:var(--ink);color:var(--cream);padding:13px 22px;font-size:11px;letter-spacing:.08em;border-left:3px solid var(--blue);opacity:0;transform:translateY(8px);transition:opacity .4s var(--ease),transform .4s var(--ease);pointer-events:none;max-width:280px;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  nav{padding:0 20px;}
+  .nav-links-center{display:none;}
+  .hamburger{display:flex;}
+  .mobile-menu{padding:100px 28px 60px;}
+
+  .hero{grid-template-columns:1fr;height:auto;}
+  .hero-left{padding:48px 24px 40px;}
+  .hero-right{min-height:320px;}
+  .hero-strip{grid-template-columns:1fr 1fr;}
+  .hs-item:nth-child(3),.hs-item:nth-child(4){display:none;}
+
+  .sec-wrap{padding:52px 20px;}
+  .sec-hd{flex-direction:column;align-items:flex-start;gap:14px;}
+  .prod-card{flex:0 0 calc(50% - 8px);}
+  .feat-banner{grid-template-columns:1fr;margin:0 20px;}
+  .feat-img{min-height:260px;}
+  .cat-grid{grid-template-columns:1fr 1fr;margin:0 20px;}
+  .cat-card:first-child{grid-column:span 2;min-height:280px;}
+  .nl-section{grid-template-columns:1fr;gap:36px;padding:52px 20px;}
+  .nl-form{flex-direction:column;}
+  .nl-input{border-right:1px solid var(--border);border-bottom:none;}
+  foot-top{grid-template-columns:1fr 1fr;}
+  .foot-top{grid-template-columns:1fr 1fr;gap:28px;padding:0 0 40px;}
+  .foot-bottom{flex-direction:column;gap:16px;text-align:center;padding:16px 0;}
+
+  .cart-layout,.about-body,.settings-grid,.profile-top{grid-template-columns:1fr;}
+  .cart-summary{position:static;}
+  .shop-grid,.wishlist-grid,.search-results-grid{grid-template-columns:1fr 1fr;}
+  .shop-hero,.shop-filters,.shop-grid,.cart-wrap,.wishlist-wrap,.about-hero,.about-body,.profile-wrap,.search-wrap{padding-left:20px;padding-right:20px;}
+
+  .marquee{padding:12px 0;}
+  footer{padding:40px 20px 0;}
+  .sec-wrap{padding:52px 20px;}
+}
+@media(max-width:480px){
+  .prod-card{flex:0 0 calc(100% - 0px);}
+  .shop-grid,.wishlist-grid,.search-results-grid{grid-template-columns:1fr;}
+  .hero-strip{grid-template-columns:1fr 1fr;}
+  .cat-grid{grid-template-columns:1fr;}
+  .cat-card:first-child{grid-column:span 1;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">MENANZA</div>
+  <div class="ld-sub">Arabic Streetwear</div>
+  <div class="ld-bar"><div class="ld-fill"></div></div>
+</div>
+
+<!-- CURSOR -->
+<div id="cur"><div id="cur-inner"></div><div id="cur-ring"></div></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══ NAV ═══ -->
+<nav id="nav">
+  <div class="nav-left">
+    <span class="nav-logo" onclick="go('home')">MENANZA</span>
+  </div>
+  <div class="nav-links-center">
+    <a class="nav-link active" onclick="go('home');return false" data-pg="home">Home</a>
+    <a class="nav-link" onclick="go('shop');return false" data-pg="shop">Shop</a>
+    <a class="nav-link" onclick="go('categories');return false" data-pg="categories">Collections</a>
+    <a class="nav-link" onclick="go('about');return false" data-pg="about">About</a>
+  </div>
+  <div class="nav-right">
+    <a class="nav-icon" onclick="go('search');return false" title="Search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="17" y1="17" x2="22" y2="22"/></svg>
+    </a>
+    <a class="nav-icon" onclick="go('wishlist');return false" title="Wishlist">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+    </a>
+    <a class="nav-icon" onclick="go('profile');return false" title="Account">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </a>
+    <a class="nav-icon" onclick="go('cart');return false" title="Cart" style="position:relative">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="cart-count" id="cartCount">2</span>
+    </a>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a class="mob-link" onclick="go('home');toggleMenu()">Home</a>
+  <a class="mob-link" onclick="go('shop');toggleMenu()">Shop</a>
+  <a class="mob-link" onclick="go('categories');toggleMenu()">Collections</a>
+  <a class="mob-link" onclick="go('about');toggleMenu()">About</a>
+  <div class="mob-sub" style="margin-top:32px;">Account</div>
+  <a class="mob-link" style="font-size:20px;padding:12px 0" onclick="go('wishlist');toggleMenu()">Wishlist</a>
+  <a class="mob-link" style="font-size:20px;padding:12px 0" onclick="go('profile');toggleMenu()">Profile</a>
+  <a class="mob-link" style="font-size:20px;padding:12px 0" onclick="go('cart');toggleMenu()">Cart</a>
+</div>
+
+<!-- ═══════════════════════════════
+     HOME
+═══════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-left">
+      <p class="hero-tag">Arabic Streetwear — Unisex — Oversized</p>
+      <h1 class="hero-h1">
+        <span class="hl"><span>Wear</span></span>
+        <span class="hl"><span><em>your</em></span></span>
+        <span class="hl"><span>culture.</span></span>
+      </h1>
+      <p class="hero-desc">Premium Arabic streetwear for the generation that refuses to be defined. Unisex. Oversized. Limited drops.</p>
+      <div class="hero-ctas">
+        <button class="btn-dk" onclick="go('shop')">Shop Now</button>
+        <button class="btn-lt" onclick="go('categories')">Collections</button>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-img-area">
+        <div class="hero-tee-wrap">
+          <svg class="hero-tee-svg" viewBox="0 0 280 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="h-tee-shadow" d="M50 95L90 340H190L230 95L200 65V280H80V65L50 95Z" opacity=".05"/>
+            <path class="h-tee-body" d="M50 90L14 60L50 28L90 50L140 30L190 50L230 28L266 60L230 90L210 75V310H70V75L50 90Z"/>
+            <line x1="140" y1="30" x2="140" y2="40" stroke="rgba(10,10,10,0.15)" stroke-width="1"/>
+          </svg>
+          <div class="hero-ar-txt">منانزا</div>
+          <div class="hero-ar-txt2">حرية</div>
+        </div>
+      </div>
+      <div class="hero-season">SS 2025</div>
+    </div>
+    <div class="hero-strip" style="height:auto;display:flex;grid-column:unset;width:100%;border-top:1px solid var(--border);grid-column:1/-1;">
+      <div class="hs-item"><div class="hs-val">100%</div><div class="hs-key">Premium Cotton</div></div>
+      <div class="hs-item"><div class="hs-val">Unisex</div><div class="hs-key">Every fit. Every body.</div></div>
+      <div class="hs-item"><div class="hs-val">Limited</div><div class="hs-key">Exclusive drops</div></div>
+      <div class="hs-item" style="border-right:none"><div class="hs-val">SS25</div><div class="hs-key">New season live</div></div>
+    </div>
+  </section>
+
+  <!-- Marquee -->
+  <div class="marquee">
+    <div class="mq-inner">
+      <div class="mq-i"><div class="mq-dot"></div>Oversized</div>
+      <div class="mq-i"><div class="mq-dot"></div><span class="mq-ar">منانزا</span></div>
+      <div class="mq-i"><div class="mq-dot"></div>Unisex</div>
+      <div class="mq-i"><div class="mq-dot"></div>Arabic Streetwear</div>
+      <div class="mq-i"><div class="mq-dot"></div><span class="mq-ar">هوية</span></div>
+      <div class="mq-i"><div class="mq-dot"></div>Gen Z</div>
+      <div class="mq-i"><div class="mq-dot"></div>Limited Drops</div>
+      <div class="mq-i"><div class="mq-dot"></div><span class="mq-ar">حرية</span></div>
+      <div class="mq-i"><div class="mq-dot"></div>SS 2025</div>
+      <div class="mq-i"><div class="mq-dot"></div>Oversized</div>
+      <div class="mq-i"><div class="mq-dot"></div><span class="mq-ar">منانزا</span></div>
+      <div class="mq-i"><div class="mq-dot"></div>Unisex</div>
+      <div class="mq-i"><div class="mq-dot"></div>Arabic Streetwear</div>
+      <div class="mq-i"><div class="mq-dot"></div><span class="mq-ar">هوية</span></div>
+      <div class="mq-i"><div class="mq-dot"></div>Gen Z</div>
+      <div class="mq-i"><div class="mq-dot"></div>Limited Drops</div>
+      <div class="mq-i"><div class="mq-dot"></div><span class="mq-ar">حرية</span></div>
+      <div class="mq-i"><div class="mq-dot"></div>SS 2025</div>
+    </div>
+  </div>
+
+  <!-- New Arrivals Carousel -->
+  <div class="sec-wrap">
+    <div class="sec-hd rv">
+      <div>
+        <div class="sec-eyebrow">New Arrivals</div>
+        <h2 class="sec-title">Latest <em>Drops</em></h2>
+      </div>
+      <a class="sec-action" onclick="go('shop');return false">View All</a>
+    </div>
+    <div class="carousel-wrap">
+      <div class="carousel-track-outer">
+        <div class="carousel-track" id="homeCarousel">
+          <!-- Card 1 -->
+          <div class="prod-card rv d1">
+            <div class="prod-card-img">
+              <div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">الهوية</div></div>
+              <div class="prod-badge-tag badge-new">New</div>
+              <button class="prod-hover-btn" onclick="addCart('Al-Huwiyya Tee',189)">Add to Cart</button>
+            </div>
+            <div class="prod-card-info">
+              <div class="prod-series">Identity Series</div>
+              <div class="prod-name">Al-Huwiyya Tee</div>
+              <div class="prod-price"><span>AED 189</span></div>
+            </div>
+          </div>
+          <!-- Card 2 -->
+          <div class="prod-card rv d2">
+            <div class="prod-card-img">
+              <div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">حرية</div></div>
+              <div class="prod-badge-tag badge-hot">Hot</div>
+              <button class="prod-hover-btn" onclick="addCart('Hurriya Tee',179)">Add to Cart</button>
+            </div>
+            <div class="prod-card-info">
+              <div class="prod-series">Freedom Series</div>
+              <div class="prod-name">Hurriya Tee</div>
+              <div class="prod-price"><span>AED 179</span></div>
+            </div>
+          </div>
+          <!-- Card 3 -->
+          <div class="prod-card rv d3">
+            <div class="prod-card-img">
+              <div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">روح</div></div>
+              <div class="prod-badge-tag badge-ltd">Limited</div>
+              <button class="prod-hover-btn" onclick="addCart('Rouh Oversized',199)">Add to Cart</button>
+            </div>
+            <div class="prod-card-info">
+              <div class="prod-series">Soul Series</div>
+              <div class="prod-name">Rouh Oversized</div>
+              <div class="prod-price"><span>AED 199</span></div>
+            </div>
+          </div>
+          <!-- Card 4 -->
+          <div class="prod-card">
+            <div class="prod-card-img">
+              <div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">نور</div></div>
+              <button class="prod-hover-btn" onclick="addCart('Noor Tee',189)">Add to Cart</button>
+            </div>
+            <div class="prod-card-info">
+              <div class="prod-series">Light Series</div>
+              <div class="prod-name">Noor Tee</div>
+              <div class="prod-price"><span>AED 189</span></div>
+            </div>
+          </div>
+          <!-- Card 5 -->
+          <div class="prod-card">
+            <div class="prod-card-img">
+              <div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">قوة</div></div>
+              <div class="prod-badge-tag badge-new">New</div>
+              <button class="prod-hover-btn" onclick="addCart('Quwwa Tee',195)">Add to Cart</button>
+            </div>
+            <div class="prod-card-info">
+              <div class="prod-series">Strength Series</div>
+              <div class="prod-name">Quwwa Tee</div>
+              <div class="prod-price"><span>AED 195</span></div>
+            </div>
+          </div>
+          <!-- Card 6 -->
+          <div class="prod-card">
+            <div class="prod-card-img">
+              <div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">صبر</div></div>
+              <button class="prod-hover-btn" onclick="addCart('Sabr Tee',179)">Add to Cart</button>
+            </div>
+            <div class="prod-card-info">
+              <div class="prod-series">Patience Series</div>
+              <div class="prod-name">Sabr Tee</div>
+              <div class="prod-price"><span>AED 179</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;">
+        <div class="car-dots" id="homeDots">
+          <div class="car-dot active"></div>
+          <div class="car-dot"></div>
+          <div class="car-dot"></div>
+        </div>
+        <div class="car-arrows">
+          <button class="car-arrow" onclick="slide('homeCarousel','homeDots',-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <button class="car-arrow" onclick="slide('homeCarousel','homeDots',1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Featured Banner -->
+  <div class="feat-banner rv">
+    <div class="feat-txt">
+      <div>
+        <div class="feat-eyebrow">Signature Drop</div>
+        <h2 class="feat-title">The Identity<br><em>Collection</em></h2>
+        <p class="feat-desc">Six pieces. Six Arabic words. One statement. Designed for those who carry their culture with pride.</p>
+      </div>
+      <button class="btn-grad" style="align-self:flex-start;margin-top:32px" onclick="go('categories')">Explore Collection</button>
+    </div>
+    <div class="feat-img">
+      <div class="feat-tee-big"><div class="ftee"></div></div>
+      <div class="feat-ar-lrg">هوية</div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="sec-wrap" style="padding-left:0;padding-right:0;padding-bottom:0;">
+    <div class="sec-hd rv" style="padding:0 40px;margin-bottom:24px;">
+      <div>
+        <div class="sec-eyebrow">Collections</div>
+        <h2 class="sec-title">Shop by <em>Series</em></h2>
+      </div>
+      <a class="sec-action" onclick="go('categories');return false">All Collections</a>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-card rv">
+        <div class="cat-bg-art"><div class="cat-bg-ar">الهوية</div></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-label">Identity Series</div>
+          <div class="cat-name">Al-Huwiyya</div>
+          <div class="cat-count">6 Pieces · from AED 179</div>
+        </div>
+        <div class="cat-hover-line"></div>
+        <div class="cat-arrow-ico">↗</div>
+      </div>
+      <div class="cat-card rv d1">
+        <div class="cat-bg-art"><div class="cat-bg-ar" style="font-size:80px">حرية</div></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-label">Freedom Series</div>
+          <div class="cat-name">Hurriya</div>
+          <div class="cat-count">4 Pieces · from AED 169</div>
+        </div>
+        <div class="cat-hover-line"></div>
+        <div class="cat-arrow-ico">↗</div>
+      </div>
+      <div class="cat-card rv d2">
+        <div class="cat-bg-art"><div class="cat-bg-ar" style="font-size:80px">روح</div></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-info">
+          <div class="cat-label">Soul Series</div>
+          <div class="cat-name">Rouh</div>
+          <div class="cat-count">5 Pieces · from AED 189</div>
+        </div>
+        <div class="cat-hover-line"></div>
+        <div class="cat-arrow-ico">↗</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Newsletter -->
+  <div class="nl-section rv">
+    <div>
+      <div class="nl-eyebrow">Early Access</div>
+      <h2 class="nl-title">Drop first,<br><em>always.</em></h2>
+    </div>
+    <div>
+      <div class="nl-form">
+        <input class="nl-input" type="email" id="nlEmail" placeholder="your@email.com">
+        <button class="nl-btn" onclick="handleNl()">Join</button>
+      </div>
+      <p class="nl-note">No spam — only new drops &amp; exclusive access.</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="foot-top">
+      <div>
+        <div class="foot-logo">MENANZA</div>
+        <div class="foot-brand-desc">Arabic streetwear for the generation that refuses to be defined. Premium. Limited. Unisex.</div>
+      </div>
+      <div>
+        <div class="foot-col-title">Shop</div>
+        <div class="foot-links">
+          <a onclick="go('shop');return false">New Arrivals</a>
+          <a onclick="go('categories');return false">Collections</a>
+          <a onclick="go('shop');return false">All Products</a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-col-title">Help</div>
+        <div class="foot-links">
+          <a href="#">Sizing Guide</a>
+          <a href="#">Shipping &amp; Returns</a>
+          <a href="#">Contact</a>
+          <a href="#">FAQ</a>
+        </div>
+      </div>
+      <div>
+        <div class="foot-col-title">Follow</div>
+        <div class="foot-links">
+          <a href="#">Instagram ↗</a>
+          <a href="#">TikTok ↗</a>
+          <a href="#">Pinterest ↗</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span class="foot-copy">© 2025 MENANZA. All rights reserved.</span>
+      <div class="foot-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms</a>
+        <a href="#">Returns</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══ SHOP PAGE ═══ -->
+<div class="page" id="page-shop">
+  <div class="shop-hero">
+    <div class="sec-eyebrow" style="margin-bottom:12px">All Products</div>
+    <h1 class="shop-title">Shop <em>All</em></h1>
+  </div>
+  <div class="shop-filters">
+    <span class="sf-label">Filter:</span>
+    <button class="filter-chip active" onclick="filterToggle(this)">All</button>
+    <button class="filter-chip" onclick="filterToggle(this)">Identity</button>
+    <button class="filter-chip" onclick="filterToggle(this)">Freedom</button>
+    <button class="filter-chip" onclick="filterToggle(this)">Soul</button>
+    <button class="filter-chip" onclick="filterToggle(this)">New</button>
+    <button class="filter-chip" onclick="filterToggle(this)">Limited</button>
+  </div>
+  <div class="shop-grid">
+    <div class="prod-card rv"><div class="prod-card-img"><div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">الهوية</div></div><div class="prod-badge-tag badge-new">New</div><button class="prod-hover-btn" onclick="addCart('Al-Huwiyya Tee',189)">Add to Cart</button></div><div class="prod-card-info"><div class="prod-series">Identity</div><div class="prod-name">Al-Huwiyya Tee</div><div class="prod-price"><span>AED 189</span></div></div></div>
+    <div class="prod-card rv d1"><div class="prod-card-img"><div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">حرية</div></div><div class="prod-badge-tag badge-hot">Hot</div><button class="prod-hover-btn" onclick="addCart('Hurriya Tee',179)">Add to Cart</button></div><div class="prod-card-info"><div class="prod-series">Freedom</div><div class="prod-name">Hurriya Tee</div><div class="prod-price"><span>AED 179</span></div></div></div>
+    <div class="prod-card rv d2"><div class="prod-card-img"><div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">روح</div></div><div class="prod-badge-tag badge-ltd">Limited</div><button class="prod-hover-btn" onclick="addCart('Rouh Oversized',199)">Add to Cart</button></div><div class="prod-card-info"><div class="prod-series">Soul</div><div class="prod-name">Rouh Oversized</div><div class="prod-price"><span>AED 199</span></div></div></div>
+    <div class="prod-card rv"><div class="prod-card-img"><div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">نور</div></div><button class="prod-hover-btn" onclick="addCart('Noor Tee',189)">Add to Cart</button></div><div class="prod-card-info"><div class="prod-series">Light</div><div class="prod-name">Noor Tee</div><div class="prod-price"><span>AED 189</span></div></div></div>
+    <div class="prod-card rv d1"><div class="prod-card-img"><div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">قوة</div></div><div class="prod-badge-tag badge-new">New</div><button class="prod-hover-btn" onclick="addCart('Quwwa Tee',195)">Add to Cart</button></div><div class="prod-card-info"><div class="prod-series">Strength</div><div class="prod-name">Quwwa Tee</div><div class="prod-price"><span>AED 195</span></div></div></div>
+    <div class="prod-card rv d2"><div class="prod-card-img"><div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">صبر</div></div><button class="prod-hover-btn" onclick="addCart('Sabr Tee',179)">Add to Cart</button></div><div class="prod-card-info"><div class="prod-series">Patience</div><div class="prod-name">Sabr Tee</div><div class="prod-price"><span>AED 179</span></div></div></div>
+  </div>
+</div>
+
+<!-- ═══ CATEGORIES PAGE ═══ -->
+<div class="page" id="page-categories">
+  <div class="shop-hero"><div class="sec-eyebrow" style="margin-bottom:12px">Collections</div><h1 class="shop-title">All <em>Collections</em></h1></div>
+  <div class="cat-grid" style="margin:24px 40px;">
+    <div class="cat-card"><div class="cat-bg-art"><div class="cat-bg-ar">الهوية</div></div><div class="cat-overlay"></div><div class="cat-info"><div class="cat-label">Identity Series</div><div class="cat-name">Al-Huwiyya</div><div class="cat-count">6 Pieces · from AED 179</div></div><div class="cat-hover-line"></div><div class="cat-arrow-ico">↗</div></div>
+    <div class="cat-card"><div class="cat-bg-art"><div class="cat-bg-ar" style="font-size:80px">حرية</div></div><div class="cat-overlay"></div><div class="cat-info"><div class="cat-label">Freedom Series</div><div class="cat-name">Hurriya</div><div class="cat-count">4 Pieces</div></div><div class="cat-hover-line"></div><div class="cat-arrow-ico">↗</div></div>
+    <div class="cat-card"><div class="cat-bg-art"><div class="cat-bg-ar" style="font-size:80px">روح</div></div><div class="cat-overlay"></div><div class="cat-info"><div class="cat-label">Soul Series</div><div class="cat-name">Rouh</div><div class="cat-count">5 Pieces</div></div><div class="cat-hover-line"></div><div class="cat-arrow-ico">↗</div></div>
+    <div class="cat-card"><div class="cat-bg-art"><div class="cat-bg-ar" style="font-size:80px">نور</div></div><div class="cat-overlay"></div><div class="cat-info"><div class="cat-label">Light Series</div><div class="cat-name">Noor</div><div class="cat-count">3 Pieces</div></div><div class="cat-hover-line"></div><div class="cat-arrow-ico">↗</div></div>
+    <div class="cat-card" style="background:var(--ink);min-height:200px"><div class="cat-overlay" style="background:none"></div><div class="cat-info" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:28px"><div style="font-family:var(--f-serif);font-size:clamp(28px,4vw,48px);color:var(--cream)">SS 2025</div><div style="font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(245,240,232,.35)">Current Season</div></div></div>
+  </div>
+</div>
+
+<!-- ═══ CART PAGE ═══ -->
+<div class="page" id="page-cart">
+  <div class="cart-wrap">
+    <h1 class="page-title">Shopping <em>Cart</em></h1>
+    <div class="cart-layout">
+      <div>
+        <div class="cart-list" id="cartList">
+          <div class="c-item" data-price="189">
+            <div class="c-thumb"><div class="ct-tee"></div></div>
+            <div><div class="ci-series">Identity Series</div><div class="ci-name">Al-Huwiyya Tee</div><div class="ci-meta">Size: L · Colour: Black</div><div class="ci-qty-row"><button class="qi-btn" onclick="qtyChange(this,-1)">−</button><span class="qi-n">1</span><button class="qi-btn" onclick="qtyChange(this,1)">+</button></div></div>
+            <div class="ci-price-col"><div class="ci-price">AED 189</div><button class="ci-remove" onclick="removeItem(this)">Remove</button></div>
+          </div>
+          <div class="c-item" data-price="199">
+            <div class="c-thumb"><div class="ct-tee" style="background:#C8D4C0"></div></div>
+            <div><div class="ci-series">Soul Series</div><div class="ci-name">Rouh Oversized</div><div class="ci-meta">Size: XL · Colour: Black</div><div class="ci-qty-row"><button class="qi-btn" onclick="qtyChange(this,-1)">−</button><span class="qi-n">1</span><button class="qi-btn" onclick="qtyChange(this,1)">+</button></div></div>
+            <div class="ci-price-col"><div class="ci-price">AED 199</div><button class="ci-remove" onclick="removeItem(this)">Remove</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="cart-summary">
+        <div class="cs-title">Order Summary</div>
+        <div class="cs-row"><span class="label">Subtotal</span><span id="cartSubtotal">AED 388</span></div>
+        <div class="cs-row"><span class="label">Shipping</span><span style="color:var(--green);font-weight:500">Free</span></div>
+        <div class="cs-row"><span class="label">Discount</span><span>—</span></div>
+        <div class="cs-divider"></div>
+        <div class="cs-total"><span class="label">Total</span><span class="cs-total-amt" id="cartTotal">AED 388</span></div>
+        <button class="btn-dk" style="width:100%;padding:15px;font-size:10px" onclick="showToast('Checkout coming soon ✦')">Proceed to Checkout</button>
+        <p class="cs-note">Free shipping · Secure checkout · 14-day returns</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ WISHLIST PAGE ═══ -->
+<div class="page" id="page-wishlist">
+  <div class="wishlist-wrap">
+    <h1 class="page-title">My <em>Wishlist</em></h1>
+    <div class="wishlist-grid">
+      <div class="prod-card"><div class="prod-card-img"><div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">الهوية</div></div><button class="prod-hover-btn" onclick="addCart('Al-Huwiyya Tee',189)">Add to Cart</button></div><div class="prod-card-info"><div class="prod-series">Identity Series</div><div class="prod-name">Al-Huwiyya Tee</div><div class="prod-price"><span>AED 189</span></div></div></div>
+      <div class="prod-card"><div class="prod-card-img"><div class="prod-tee-art"><div class="ptee-body"></div><div class="ptee-ar">نور</div></div><button class="prod-hover-btn" onclick="addCart('Noor Tee',189)">Add to Cart</button></div><div class="prod-card-info"><div class="prod-series">Light Series</div><div class="prod-name">Noor Tee</div><div class="prod-price"><span>AED 189</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ABOUT PAGE ═══ -->
+<div class="page" id="page-about">
+  <div class="about-hero">
+    <div class="sec-eyebrow" style="margin-bottom:20px">About MENANZA</div>
+    <h1 class="about-h">Arabic culture,<br><em>worn with pride.</em></h1>
+  </div>
+  <div class="about-body">
+    <div class="about-text rv">
+      <p>MENANZA was built for the generation that speaks two languages, wears two cultures, and answers to no one. <strong>We make Arabic streetwear that doesn't apologise for being bold.</strong></p>
+      <p>Every piece is intentional. Every word on every tee is chosen to carry weight. We don't do fast fashion — we make statements in premium heavyweight cotton.</p>
+      <p><strong>Unisex by design.</strong> Oversized by intention. Limited by choice.</p>
+    </div>
+    <div class="about-vals rv d2">
+      <div class="av"><div class="av-n">01</div><div><div class="av-title">Authenticity</div><div class="av-text">Rooted in Arabic culture, not trend reports.</div></div></div>
+      <div class="av"><div class="av-n">02</div><div><div class="av-title">Premium Quality</div><div class="av-text">Heavyweight cotton. Limited drops. No shortcuts.</div></div></div>
+      <div class="av"><div class="av-n">03</div><div><div class="av-title">Unisex Always</div><div class="av-text">Every fit designed for every body.</div></div></div>
+      <div class="av"><div class="av-n">04</div><div><div class="av-title">Culture First</div><div class="av-text">Arabic identity, celebrated unapologetically.</div></div></div>
+    </div>
+  </div>
+  <footer>
+    <div class="foot-top"><div><div class="foot-logo">MENANZA</div><div class="foot-brand-desc">Arabic streetwear for the generation that refuses to be defined.</div></div><div><div class="foot-col-title">Shop</div><div class="foot-links"><a onclick="go('shop');return false">New Arrivals</a><a onclick="go('categories');return false">Collections</a></div></div><div><div class="foot-col-title">Follow</div><div class="foot-links"><a href="#">Instagram ↗</a><a href="#">TikTok ↗</a></div></div><div></div></div>
+    <div class="foot-bottom"><span class="foot-copy">© 2025 MENANZA.</span><div class="foot-legal"><a href="#">Privacy</a><a href="#">Terms</a></div></div>
+  </footer>
+</div>
+
+<!-- ═══ PROFILE PAGE ═══ -->
+<div class="page" id="page-profile">
+  <div class="profile-wrap">
+    <div class="profile-top">
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:14px">
+        <div class="p-av">👤</div>
+        <button class="filter-chip" style="font-size:9px" onclick="showToast('Edit photo coming soon')">Edit Photo</button>
+      </div>
+      <div>
+        <div class="p-name">Member</div>
+        <div class="p-handle">@menanza.member</div>
+        <div class="p-bio">I wear my identity. Arabic streetwear is culture, not a trend.</div>
+        <div class="p-stats">
+          <div class="pst"><div class="n">3</div><div class="l">Orders</div></div>
+          <div class="pst"><div class="n">12</div><div class="l">Wishlist</div></div>
+          <div class="pst"><div class="n">2</div><div class="l">Drops</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="profile-tabs">
+      <button class="ptab active" onclick="switchTab(this,'tab-orders')">Orders</button>
+      <button class="ptab" onclick="switchTab(this,'tab-settings')">Settings</button>
+    </div>
+    <div id="tab-orders">
+      <div class="order-list">
+        <div class="order-row"><div><div class="or-id">#MNZ-2025-001</div><div class="or-name">Al-Huwiyya Tee</div><div class="or-date">Feb 14, 2025</div></div><span class="or-badge or-delivered">Delivered</span><div class="or-amt">AED 189</div></div>
+        <div class="order-row"><div><div class="or-id">#MNZ-2025-002</div><div class="or-name">Rouh Oversized</div><div class="or-date">Mar 01, 2025</div></div><span class="or-badge or-processing">Processing</span><div class="or-amt">AED 199</div></div>
+        <div class="order-row"><div><div class="or-id">#MNZ-2025-003</div><div class="or-name">Hurriya Tee</div><div class="or-date">Mar 08, 2025</div></div><span class="or-badge or-delivered">Delivered</span><div class="or-amt">AED 179</div></div>
+      </div>
+    </div>
+    <div id="tab-settings" style="display:none">
+      <div class="settings-grid">
+        <div class="sg"><div class="sg-title">Personal Info</div><label class="field-label">Full Name</label><input class="field-input" placeholder="Your name"><label class="field-label">Email</label><input class="field-input" type="email" placeholder="your@email.com"><label class="field-label">Phone</label><input class="field-input" type="tel" placeholder="+971 XX XXX XXXX"><button class="btn-dk" style="font-size:10px;padding:11px 22px" onclick="showToast('Saved ✓')">Save Changes</button></div>
+        <div class="sg"><div class="sg-title">Delivery Address</div><label class="field-label">Address</label><input class="field-input" placeholder="Building / Street"><label class="field-label">City</label><input class="field-input" placeholder="City"><label class="field-label">Emirate</label><input class="field-input" placeholder="Emirate"><button class="btn-dk" style="font-size:10px;padding:11px 22px" onclick="showToast('Address saved ✓')">Save Address</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SEARCH PAGE ═══ -->
+<div class="page" id="page-search">
+  <div class="search-wrap">
+    <div class="search-bar-big">
+      <div class="srch-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="17" y1="17" x2="22" y2="22"/></svg></div>
+      <input class="srch-input" placeholder="Search products..." id="srchInput" oninput="doSearch(this.value)">
+    </div>
+    <div class="trending-row">
+      <div class="trend-label">Trending Searches</div>
+      <div class="trend-tags">
+        <span class="trend-tag" onclick="setQ('Oversized')">Oversized</span>
+        <span class="trend-tag" onclick="setQ('Identity')">Identity</span>
+        <span class="trend-tag" onclick="setQ('Black Tee')">Black Tee</span>
+        <span class="trend-tag" onclick="setQ('Limited')">Limited</span>
+        <span class="trend-tag" onclick="setQ('Arabic')">Arabic</span>
+        <span class="trend-tag" onclick="setQ('New Drop')">New Drop</span>
+      </div>
+    </div>
+    <div class="search-filters" style="margin-bottom:28px;">
+      <button class="filter-chip active" onclick="filterToggle(this)">All</button>
+      <button class="filter-chip" onclick="filterToggle(this)">Tees</button>
+      <button class="filter-chip" onclick="filterToggle(this)">New</button>
+      <button class="filter-chip" onclick="filterToggle(this)">Under AED 200</button>
+    </div>
+    <div class="search-results-grid" id="srchGrid">
+      <div class="src-card" data-n="al-huwiyya tee"><div class="src-img"><div class="src-tee"></div><div class="src-underline"></div></div><div class="src-info"><div class="src-name">Al-Huwiyya Tee</div><div class="src-price">AED 189</div></div></div>
+      <div class="src-card" data-n="hurriya tee"><div class="src-img"><div class="src-tee"></div><div class="src-underline"></div></div><div class="src-info"><div class="src-name">Hurriya Tee</div><div class="src-price">AED 179</div></div></div>
+      <div class="src-card" data-n="rouh oversized"><div class="src-img"><div class="src-tee"></div><div class="src-underline"></div></div><div class="src-info"><div class="src-name">Rouh Oversized</div><div class="src-price">AED 199</div></div></div>
+      <div class="src-card" data-n="noor tee"><div class="src-img"><div class="src-tee"></div><div class="src-underline"></div></div><div class="src-info"><div class="src-name">Noor Tee</div><div class="src-price">AED 189</div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── LOADER ──
+setTimeout(() => document.getElementById('loader').classList.add('out'), 2400);
+
+// ── CURSOR ──
+const cur = document.getElementById('cur');
+let cx=0,cy=0;
+document.addEventListener('mousemove',e=>{cx=e.clientX;cy=e.clientY;cur.style.left=cx+'px';cur.style.top=cy+'px';});
+document.addEventListener('mouseover',e=>{if(e.target.closest('button,a,[data-pg],input,.prod-card,.cat-card,.src-card')){document.body.classList.add('hov');}else{document.body.classList.remove('hov');}});
+
+// ── MOBILE MENU ──
+let menuOpen=false;
+function toggleMenu(){
+  menuOpen=!menuOpen;
+  document.getElementById('mobileMenu').classList.toggle('open',menuOpen);
+  const h=document.getElementById('hamburger');
+  h.querySelectorAll('span')[0].style.transform=menuOpen?'rotate(45deg) translate(4px,4.5px)':'';
+  h.querySelectorAll('span')[1].style.opacity=menuOpen?'0':'1';
+  h.querySelectorAll('span')[2].style.transform=menuOpen?'rotate(-45deg) translate(4px,-4.5px)':'';
+}
+
+// ── PAGE NAV ──
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('[data-pg]').forEach(a=>a.classList.toggle('active',a.dataset.pg===id));
+  window.scrollTo({top:0,behavior:'instant'});
+  setTimeout(initReveal,60);
+  if(menuOpen)toggleMenu();
+}
+
+// ── REVEAL ──
+function initReveal(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});
+  },{threshold:.1});
+  document.querySelectorAll('.rv:not(.in)').forEach(el=>obs.observe(el));
+}
+initReveal();
+
+// ── CAROUSEL ──
+const carStates={};
+function slide(trackId,dotsId,dir){
+  const track=document.getElementById(trackId);
+  const dots=document.getElementById(dotsId);
+  if(!carStates[trackId])carStates[trackId]=0;
+  const cards=track.querySelectorAll('.prod-card');
+  const isSmall=window.innerWidth<480;
+  const isMid=window.innerWidth<768;
+  const perView=isSmall?1:isMid?2:3;
+  const total=Math.ceil(cards.length/perView);
+  carStates[trackId]=(carStates[trackId]+dir+total)%total;
+  const idx=carStates[trackId];
+  // Calculate card width
+  const cardW=cards[0].getBoundingClientRect().width+16;
+  track.style.transform=`translateX(-${idx*perView*cardW}px)`;
+  // Update dots
+  if(dots){dots.querySelectorAll('.car-dot').forEach((d,i)=>d.classList.toggle('active',i===idx));}
+}
+window.addEventListener('resize',()=>{Object.keys(carStates).forEach(k=>{carStates[k]=0;const t=document.getElementById(k);if(t)t.style.transform='translateX(0)';});});
+
+// ── CART ──
+let cartN=2,cartTotal=388;
+function addCart(name,price){
+  cartN++;cartTotal+=price;
+  document.getElementById('cartCount').textContent=cartN;
+  if(document.getElementById('cartSubtotal')){document.getElementById('cartSubtotal').textContent='AED '+cartTotal;document.getElementById('cartTotal').textContent='AED '+cartTotal;}
+  showToast(name+' added to cart');
+}
+function qtyChange(btn,d){
+  const row=btn.closest('.c-item');
+  const nEl=btn.parentElement.querySelector('.qi-n');
+  let q=Math.max(1,parseInt(nEl.textContent)+d);
+  nEl.textContent=q;
+  const base=parseInt(row.dataset.price);
+  row.querySelector('.ci-price').textContent='AED '+(base*q);
+  recalcCart();
+}
+function removeItem(btn){
+  btn.closest('.c-item').remove();
+  cartN=Math.max(0,cartN-1);
+  document.getElementById('cartCount').textContent=cartN;
+  recalcCart();
+  showToast('Item removed');
+}
+function recalcCart(){
+  let t=0;
+  document.querySelectorAll('#cartList .c-item').forEach(item=>{
+    const p=parseInt(item.dataset.price);
+    const q=parseInt(item.querySelector('.qi-n').textContent);
+    t+=p*q;
+  });
+  cartTotal=t;
+  if(document.getElementById('cartSubtotal')){document.getElementById('cartSubtotal').textContent='AED '+t;document.getElementById('cartTotal').textContent='AED '+t;}
+}
+
+// ── TABS ──
+function switchTab(btn,tabId){
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-orders').style.display=tabId==='tab-orders'?'block':'none';
+  document.getElementById('tab-settings').style.display=tabId==='tab-settings'?'block':'none';
+}
+function filterToggle(btn){document.querySelectorAll('.filter-chip,.sf-chip').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+
+// ── SEARCH ──
+function doSearch(v){
+  document.querySelectorAll('.src-card').forEach(c=>{
+    const match=!v||c.dataset.n.includes(v.toLowerCase());
+    c.style.opacity=match?'1':'0.18';
+    c.style.transition='opacity .35s';
+  });
+}
+function setQ(v){document.getElementById('srchInput').value=v;doSearch(v.toLowerCase());}
+
+// ── NEWSLETTER ──
+function handleNl(){
+  const v=document.getElementById('nlEmail').value;
+  if(v&&v.includes('@')){showToast('You\'re on the list ✦');document.getElementById('nlEmail').value='';}
+  else showToast('Enter a valid email');
+}
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
